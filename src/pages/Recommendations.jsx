@@ -3,7 +3,7 @@ import SongCard from '../components/SongCard'
 import { useRecommendations } from '../hooks/useRecommendations'
 
 export default function Recommendations() {
-  const { status, items, coldStart, error, reload } = useRecommendations(20)
+  const { status, items, coldStart, error, reload, styleFilter } = useRecommendations(20)
   const queue = items.map((i) => i.song)
 
   return (
@@ -19,6 +19,19 @@ export default function Recommendations() {
       )}
 
       {status === 'loading' && <p className="muted">Calculando tus recomendaciones…</p>}
+
+      {status === 'ready' && styleFilter?.applied && (
+        <p className="muted">
+          Filtrado por estilos cercanos: {styleFilter.styles.map((style) => style.name).join(', ')} ·{' '}
+          {styleFilter.candidateCount} candidatas de {styleFilter.totalCount}.
+        </p>
+      )}
+
+      {status === 'ready' && styleFilter?.reason === 'few-candidates' && (
+        <p className="muted">
+          Tus estilos más cercanos no tenían suficientes canciones; mostramos el catálogo completo.
+        </p>
+      )}
 
       {status === 'error' && (
         <div className="empty-state">

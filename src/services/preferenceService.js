@@ -13,6 +13,6 @@ export async function getPreferences(userId) {
 export async function savePreferences(userId, prefs) {
   const { error } = await supabase
     .from('user_preferences')
-    .upsert({ user_id: userId, ...prefs })
+    .upsert({ user_id: userId, ...prefs }, { onConflict: 'user_id' })
   if (error) throw error
 }
