@@ -27,5 +27,8 @@ dist-ssr
 .env
 .env.local
 
+# Salida del benchmark
+benchmark-results.json
+
 data/spotify-youtube.csv
 data/youtube-links.csv
