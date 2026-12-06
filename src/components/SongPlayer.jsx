@@ -32,6 +32,7 @@ export default function SongPlayer() {
   const countedRef = useRef(null)
   const hostRef = useRef(null)
   const playerRef = useRef(null)
+  const barRef = useRef(null)
   const nextRef = useRef(next)
   const hasNextRef = useRef(hasNext)
   nextRef.current = next
@@ -103,6 +104,37 @@ export default function SongPlayer() {
     return () => clearInterval(t)
   }, [])
 
+  // La barra cambia de alto según el ancho (en móvil los controles envuelven).
+  // Publicamos su altura real para que el modo grande termine justo arriba.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!bar) return undefined
+
+    const update = () => {
+      const height = Math.ceil(bar.getBoundingClientRect().height)
+      // Si la barra está oculta (sin canción) conservamos la última altura.
+      if (height > 0) {
+        document.documentElement.style.setProperty('--player-bar-h', `${height}px`)
+      }
+    }
+
+    update()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update)
+      return () => {
+        window.removeEventListener('resize', update)
+        document.documentElement.style.removeProperty('--player-bar-h')
+      }
+    }
+
+    const observer = new ResizeObserver(update)
+    observer.observe(bar)
+    return () => {
+      observer.disconnect()
+      document.documentElement.style.removeProperty('--player-bar-h')
+    }
+  }, [])
+
   function toggle() {
     const p = playerRef.current
     if (!p) return
@@ -121,61 +153,69 @@ export default function SongPlayer() {
   }
 
   return (
-    <aside className="song-player" aria-label="Reproductor" hidden={!current}>
-      {current && (
-        <>
-          <div className="song-player-info">
-            <div>
-              <strong>{current.title}</strong>
-              <span>{current.artist}</span>
+    <>
+      <aside ref={barRef} className="song-player" aria-label="Reproductor" hidden={!current}>
+        {current && (
+          <>
+            <div className="song-player-info">
+              <div>
+                <strong>{current.title}</strong>
+                <span>{current.artist}</span>
+              </div>
             </div>
-          </div>
 
-          {videoId ? (
-            <div className="song-player-controls">
-              <button type="button" className="btn" onClick={prev} disabled={!hasPrev} aria-label="Anterior">
-                ⏮
-              </button>
-              <button type="button" className="song-player-toggle" onClick={toggle} aria-label="Reproducir o pausar">
-                {playing ? '⏸' : '▶'}
-              </button>
-              <button type="button" className="btn" onClick={next} disabled={!hasNext} aria-label="Siguiente">
-                ⏭
-              </button>
-              <span>{fmt(time)}</span>
-              <input type="range" min="0" max={duration || 1} step="1" value={time} onChange={seek} />
-              <span>{fmt(duration)}</span>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setMode((m) => (m === 'large' ? 'mini' : 'large'))}
-              >
-                {mode === 'large' ? 'Reducir' : 'Pantalla grande'}
-              </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setMode((m) => (m === 'hidden' ? 'mini' : 'hidden'))}
-              >
-                {mode === 'hidden' ? 'Ver video' : 'Ocultar'}
-              </button>
-            </div>
-          ) : (
-            <div className="song-player-controls">
-              <span className="muted">Esta canción aún no tiene video.</span>
-              <button type="button" className="btn" onClick={next} disabled={!hasNext}>
-                ⏭ Siguiente
-              </button>
-            </div>
-          )}
+            {videoId ? (
+              <div className="song-player-controls">
+                <button type="button" className="btn" onClick={prev} disabled={!hasPrev} aria-label="Anterior">
+                  ⏮
+                </button>
+                <button type="button" className="song-player-toggle" onClick={toggle} aria-label="Reproducir o pausar">
+                  {playing ? '⏸' : '▶'}
+                </button>
+                <button type="button" className="btn" onClick={next} disabled={!hasNext} aria-label="Siguiente">
+                  ⏭
+                </button>
+                <span>{fmt(time)}</span>
+                <input type="range" min="0" max={duration || 1} step="1" value={time} onChange={seek} />
+                <span>{fmt(duration)}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setMode((m) => (m === 'large' ? 'mini' : 'large'))}
+                >
+                  {mode === 'large' ? 'Reducir' : 'Pantalla grande'}
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setMode((m) => (m === 'hidden' ? 'mini' : 'hidden'))}
+                >
+                  {mode === 'hidden' ? 'Ver video' : 'Ocultar'}
+                </button>
+              </div>
+            ) : (
+              <div className="song-player-controls">
+                <span className="muted">Esta canción aún no tiene video.</span>
+                <button type="button" className="btn" onClick={next} disabled={!hasNext}>
+                  ⏭ Siguiente
+                </button>
+              </div>
+            )}
 
-          <button type="button" className="song-player-close" onClick={close} aria-label="Cerrar">
-            ✕
-          </button>
-        </>
-      )}
-      {/* el contenedor siempre existe para que el reproductor no se destruya */}
+            <button type="button" className="song-player-close" onClick={close} aria-label="Cerrar">
+              ✕
+            </button>
+          </>
+        )}
+      </aside>
+
+      {/*
+        El video vive fuera de `.song-player`: su `backdrop-filter` crea un
+        containing block para `position: fixed` y en modo grande el video
+        quedaba posicionado dentro de la barra (altura negativa → desaparecía).
+        Al no desmontarse, el iframe sigue reproduciendo al cambiar de modo.
+      */}
       <div ref={hostRef} className={`song-player-video is-${videoId ? mode : 'hidden'}`} />
-    </aside>
+    </>
   )
 }

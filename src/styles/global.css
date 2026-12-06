@@ -414,21 +414,63 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   border-radius: var(--radius);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
-  transition: all 0.2s ease;
+  transition:
+    left 0.2s ease,
+    right 0.2s ease,
+    top 0.2s ease,
+    bottom 0.2s ease,
+    width 0.2s ease,
+    height 0.2s ease,
+    opacity 0.2s ease;
 }
 .song-player-video iframe { width: 100%; height: 100%; border: 0; }
 
-.song-player-video.is-mini  { right: 16px; bottom: calc(var(--player-h) + 16px); width: 320px; height: 180px; }
-.song-player-video.is-large { left: 10%; right: 10%; top: 76px; bottom: calc(var(--player-h) + 20px); }
+/* Mini: arriba de la barra, usando su altura real (--player-bar-h). */
+.song-player-video.is-mini {
+  left: auto;
+  top: auto;
+  right: 16px;
+  bottom: calc(var(--player-bar-h, var(--player-h)) + 16px);
+  width: 320px;
+  height: 180px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Grande: ocupa el área entre la navbar y la barra inferior. */
+.song-player-video.is-large {
+  left: 5%;
+  right: 5%;
+  top: calc(var(--navbar-h) + 16px);
+  bottom: calc(var(--player-bar-h, var(--player-h)) + 16px);
+  width: auto;
+  height: auto;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Oculto: el iframe sigue vivo (1×1) para no cortar la reproducción. */
 .song-player-video.is-hidden {
-  right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none;
+  left: auto;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (max-width: 720px) {
   .song-player { flex-wrap: wrap; gap: 8px; }
   .song-player-info { min-width: 0; width: 100%; }
   .song-player-video.is-mini { width: 220px; height: 124px; }
-  .song-player-video.is-large { left: 4%; right: 4%; }
+  .song-player-video.is-large {
+    left: 8px;
+    right: 8px;
+    top: calc(var(--navbar-h) + 8px);
+    bottom: calc(var(--player-bar-h, var(--player-h)) + 8px);
+  }
 }
 
 /* ---------- 10. Estilos y ánimo ---------- */
