@@ -1,6 +1,6 @@
 /**
  * Min-heap binario sobre un arreglo, implementado desde cero.
- * Estructura compartida: la usan knn.js y heapSort.js.
+ * Estructura compartida: la usan knn.js (top-K) y topRatedService.js (top-10).
  * @template T
  */
 export class MinHeap {

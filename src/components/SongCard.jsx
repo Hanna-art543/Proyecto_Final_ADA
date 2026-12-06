@@ -15,7 +15,7 @@ function formatDuration(ms) {
  * affinity va de 0 a 1 y se muestra como porcentaje.
  * queue es la lista de la pantalla: al terminar la canción suena la siguiente.
  */
-export default function SongCard({ song, affinity, queue, children }) {
+export default function SongCard({ song, affinity, queue, mood, children }) {
   const { play, current } = usePlayer()
   const { byId, rate, toggleFavorite } = useInteractions()
   if (!song) return null
@@ -28,7 +28,7 @@ export default function SongCard({ song, affinity, queue, children }) {
     typeof affinity === 'number' && Number.isFinite(affinity)
       ? Math.round(Math.max(0, Math.min(1, affinity)) * 100)
       : null
-  const meta = [song.genre, formatDuration(song.duration_ms)].filter(Boolean).join(' · ')
+  const meta = [song.genre, mood, formatDuration(song.duration_ms)].filter(Boolean).join(' · ')
 
   return (
     <article className={`song-card${isPlaying ? ' is-playing' : ''}`}>
